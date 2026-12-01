@@ -19,13 +19,18 @@ use, set APP_DATA_DIR to your own private directory. The store acquires a
 nonblocking exclusive OS lock for the process lifetime; another writer fails.
 A new process starts empty; request load explicitly to restore the saved board.
 
-```json
-{"schema_version":1,"id":1,"action":{"method":"discover"}}
-{"schema_version":1,"id":2,"action":{"method":"execute","command":{"command":"add","title":"Review"}}}
-{"schema_version":1,"id":3,"action":{"method":"inspect"}}
-{"schema_version":1,"id":6,"action":{"method":"stats"}}
-{"schema_version":1,"id":4,"action":{"method":"save"}}
-{"schema_version":1,"id":5,"action":{"method":"capture"}}
+To try persistence, save a task in an isolated directory and open it in a second
+process. The load reply contains the open task “Review” at revision 1.
+
+```sh
+board_dir=$(mktemp -d)
+APP_DATA_DIR="$board_dir" cargo run -p starter-app -- driver <<'JSON'
+{"schema_version":1,"id":1,"action":{"method":"execute","command":{"command":"add","title":"Review"}}}
+{"schema_version":1,"id":2,"action":{"method":"save"}}
+JSON
+APP_DATA_DIR="$board_dir" cargo run -p starter-app -- driver <<'JSON'
+{"schema_version":1,"id":1,"action":{"method":"load"}}
+JSON
 ```
 
 Every response has schema_version, id, ok, and either result or error with code

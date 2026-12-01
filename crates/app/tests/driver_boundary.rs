@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use std::{
     fs,
     io::Write,
+    path::Path,
     process::{Command, Stdio},
 };
 
@@ -26,6 +27,43 @@ fn run(input: &[u8]) -> (i32, Vec<Value>) {
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
     (o.status.code().unwrap(), values)
+}
+
+#[test]
+fn quickstart_example_runs_without_storage() {
+    let example = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../examples/board.jsonl");
+    let output = Command::new(env!("CARGO_BIN_EXE_starter-app"))
+        .arg("script")
+        .arg(example)
+        .env_remove("APP_DATA_DIR")
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(output.status.success(), "{stdout}");
+    let reply: Value = serde_json::from_str(stdout.lines().last().unwrap()).unwrap();
+    assert_eq!(
+        reply["result"]["snapshot"],
+        json!({"tasks":[{"id":1,"title":"Review the change","done":true}],
+               "revision":2,"next_id":2,"can_undo":true})
+    );
+}
+
+#[test]
+fn help_lists_the_cli_and_the_quickstart_command() {
+    let output = Command::new(env!("CARGO_BIN_EXE_starter-app"))
+        .arg("--help")
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let help: Value = serde_json::from_slice(&output.stdout).unwrap();
+    let usage = help["usage"].as_str().unwrap();
+    for entry in ["greet <name>", "capabilities", "driver", "script <path>"] {
+        assert!(usage.contains(entry), "{usage}");
+    }
+    assert_eq!(
+        help["example"],
+        "cargo run -p starter-app -- script examples/board.jsonl"
+    );
 }
 
 #[test]
