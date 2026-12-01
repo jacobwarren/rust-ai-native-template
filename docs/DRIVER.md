@@ -100,4 +100,6 @@ public execution path. A service can expose a local test driver and real HTTP
 requests; a library can use an external consumer; a GUI needs real input and
 screenshot capture as well as engine tests. Describe what each test reaches.
 Add MCP only when a consumer needs it, as an adapter over the same operations.
-No graphical, browser, network, or hardware behavior is demonstrated by this CLI.
+The [optional macOS GUI example](../examples/gui/README.md) drives this CLI
+from a native window and includes a Computer Use task with an independent
+check of the saved board.

@@ -19,6 +19,7 @@ cargo run -p starter-app -- script examples/board.jsonl
 | `crates/domain` | Board rules and validated types. No I/O. |
 | `crates/engine` | Sessions, the JSON-lines driver protocol, the journal store. |
 | `crates/app` | The `starter-app` binary: a greeting and the task board's stdin and script drivers. |
+| [Optional macOS GUI](examples/gui/README.md) | Use the real task board from a native window with Codex or Claude Computer Use. |
 | [docs/PRODUCT.md](docs/PRODUCT.md) | What the example must do. Replace it first. |
 | [docs/DRIVER.md](docs/DRIVER.md) | The protocol: discover, execute, inspect, capture, replay, save, load. |
 | `scripts/ci.sh` | Formatting, Clippy with warnings denied, tests, rustdoc. CI runs the same file on Linux and macOS. |
