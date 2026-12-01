@@ -1,7 +1,8 @@
 //! One writer, bounded reads, versioned journal and same-directory atomic replacement.
-use crate::{Command, Error, MAX_BYTES, Result, Session};
+use crate::{Command, Error, MAX_COMMANDS, Result, Session};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use starter_domain::board::{MAX_RAW_TITLE_BYTES, MAX_TITLE_CHARS};
 use std::fs::{self, File, OpenOptions};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
@@ -18,6 +19,19 @@ struct Journal {
 struct Envelope {
     data: Journal,
     sha256: String,
+}
+
+fn journal_byte_limit() -> usize {
+    // Compact v1 JSON, including the 64 hex characters in the checksum.
+    let envelope = br#"{"data":{"schema_version":1,"commands":[]},"sha256":""}"#.len() + 64;
+    let largest_id_command = br#"{"command":"complete","id":18446744073709551615}"#.len();
+    // Only quotes and backslashes in an admitted title need escaping. Each
+    // adds one byte, and none can occur in the trimmed whitespace.
+    let title = MAX_RAW_TITLE_BYTES + MAX_TITLE_CHARS.min(MAX_RAW_TITLE_BYTES);
+    let add = br#"{"command":"add","title":""}"#.len() + title;
+    let entry_with_comma = largest_id_command.max(add) + 1;
+    // Older v1 files could use up to 256 KiB, including JSON whitespace.
+    (256 * 1024).max(envelope + MAX_COMMANDS * entry_with_comma)
 }
 
 pub fn digest(bytes: &[u8]) -> String {
@@ -82,8 +96,12 @@ impl Store {
         };
         let sha256 = digest(&serde_json::to_vec(&data).map_err(json_error)?);
         let bytes = serde_json::to_vec(&Envelope { data, sha256 }).map_err(json_error)?;
-        if bytes.len() > MAX_BYTES {
-            return Err(Error::new("capacity", "saved journal exceeds 256 KiB"));
+        let limit = journal_byte_limit();
+        if bytes.len() > limit {
+            return Err(Error::new(
+                "capacity",
+                format!("saved journal exceeds {limit} bytes"),
+            ));
         }
         let temp = self.root.join(format!(
             ".board-{}-{}.tmp",
@@ -116,13 +134,17 @@ impl Store {
     pub fn load(&self, session: &mut Session) -> Result<()> {
         // Orphan staging files are never candidates for recovery. Last committed board wins.
         let mut bytes = Vec::new();
+        let limit = journal_byte_limit();
         File::open(self.root.join("board.json"))
             .map_err(io_error)?
-            .take((MAX_BYTES + 1) as u64)
+            .take((limit + 1) as u64)
             .read_to_end(&mut bytes)
             .map_err(io_error)?;
-        if bytes.len() > MAX_BYTES {
-            return Err(Error::new("capacity", "saved journal exceeds 256 KiB"));
+        if bytes.len() > limit {
+            return Err(Error::new(
+                "capacity",
+                format!("saved journal exceeds {limit} bytes"),
+            ));
         }
         let envelope: Envelope = serde_json::from_slice(&bytes).map_err(json_error)?;
         if envelope.data.schema_version != 1 {

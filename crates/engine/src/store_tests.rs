@@ -106,14 +106,16 @@ fn corrupt_future_and_oversize_files_do_not_change_live_state() {
     corrupt["data"]["commands"][0]["title"] = serde_json::json!("tampered");
     let mut future: serde_json::Value = serde_json::from_slice(&original).unwrap();
     future["data"]["schema_version"] = serde_json::json!(999);
-    for data in [
-        b"truncated".to_vec(),
-        serde_json::to_vec(&corrupt).unwrap(),
-        serde_json::to_vec(&future).unwrap(),
-        vec![b' '; MAX_BYTES + 1],
+    let mut oversized = original;
+    oversized.resize(journal_byte_limit() + 1, b' ');
+    for (data, expected_code) in [
+        (b"truncated".to_vec(), "invalid_store"),
+        (serde_json::to_vec(&corrupt).unwrap(), "corrupt_store"),
+        (serde_json::to_vec(&future).unwrap(), "version"),
+        (oversized, "capacity"),
     ] {
         fs::write(dir.0.join("board.json"), data).unwrap();
-        assert!(store.load(&mut live).is_err());
+        assert_eq!(store.load(&mut live).unwrap_err().code, expected_code);
         assert_eq!(live.inspect(), before);
     }
 }

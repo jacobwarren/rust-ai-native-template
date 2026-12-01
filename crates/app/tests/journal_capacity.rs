@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used, clippy::expect_used)]
 use serde_json::{Value, json};
-use starter_domain::board::{MAX_TASKS, MAX_TITLE_CHARS};
+use starter_domain::board::{MAX_RAW_TITLE_BYTES, MAX_TASKS, MAX_TITLE_CHARS};
 use starter_engine::MAX_COMMANDS;
 use std::{
     fs,
@@ -55,7 +55,9 @@ fn full_journal_with_maximum_titles_reopens_in_a_new_process() {
     assert_eq!(limits["title_chars"], MAX_TITLE_CHARS);
     assert_eq!(limits["journal_commands"], MAX_COMMANDS);
 
-    let title = "🦀".repeat(MAX_TITLE_CHARS);
+    // Quotes expand in JSON. Padding is retained in the journal and trimmed on the board.
+    let title = "\"".repeat(MAX_TITLE_CHARS.min(MAX_RAW_TITLE_BYTES));
+    let raw_title = " ".repeat(MAX_RAW_TITLE_BYTES - title.len()) + &title;
     let mut actions = Vec::new();
     let mut tasks = 0;
     for _ in 0..MAX_COMMANDS {
@@ -65,7 +67,7 @@ fn full_journal_with_maximum_titles_reopens_in_a_new_process() {
             json!({"command":"undo"})
         } else {
             tasks += 1;
-            json!({"command":"add","title":title})
+            json!({"command":"add","title":raw_title})
         };
         actions.push(json!({"method":"execute","command":command}));
     }

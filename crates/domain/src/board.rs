@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 
 pub const MAX_TASKS: usize = 64;
 pub const MAX_TITLE_CHARS: usize = 120;
+pub const MAX_RAW_TITLE_BYTES: usize = 512;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Title(String);
@@ -10,7 +11,7 @@ pub struct Title(String);
 impl TryFrom<&str> for Title {
     type Error = &'static str;
     fn try_from(raw: &str) -> Result<Self, Self::Error> {
-        if raw.len() > 512 {
+        if raw.len() > MAX_RAW_TITLE_BYTES {
             return Err("raw title exceeds 512 bytes");
         }
         if raw.chars().any(char::is_control) {
