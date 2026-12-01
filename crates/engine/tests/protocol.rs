@@ -22,9 +22,29 @@ fn discovery_examples_are_real_commands_and_capture_replays() {
     })
     .unwrap();
     s.execute(Command::Complete { id: 2 }).unwrap();
-    for descriptor in capabilities(&s, false)["commands"].as_array().unwrap() {
-        let command: Command = serde_json::from_value(descriptor["example"].clone()).unwrap();
-        assert!(s.clone().execute(command).is_ok(), "{descriptor}");
+    let states = [Session::default(), s];
+    for state in &states {
+        for descriptor in capabilities(state, false)["commands"].as_array().unwrap() {
+            let command: Command = serde_json::from_value(descriptor["example"].clone()).unwrap();
+            assert_eq!(descriptor["example"]["command"], descriptor["id"]);
+            let mut trial = state.clone();
+            let result = trial.execute(command.clone());
+            if let Some(enabled) = descriptor.get("enabled") {
+                assert_eq!(result.is_ok(), enabled.as_bool().unwrap(), "{descriptor}");
+            } else if result.is_err() {
+                // An example without availability may need a task ID from another fixture.
+                assert!(
+                    states
+                        .iter()
+                        .any(|s| s.clone().execute(command.clone()).is_ok()),
+                    "no fixture can run {descriptor}"
+                );
+            }
+            if result.is_err() {
+                assert_eq!(trial.inspect(), state.inspect(), "{descriptor}");
+                assert_eq!(trial.journal(), state.journal(), "{descriptor}");
+            }
+        }
     }
     let mut driver = Driver::default();
     assert_eq!(
