@@ -40,7 +40,7 @@ the tail is never interpreted as a new command. Output is flushed after each rep
 
 | Method | Inputs | Result and boundary |
 | --- | --- | --- |
-| discover | none | Version, limits, methods and typed command examples |
+| discover | none | Version, limits, methods listed once each in any order, and typed command examples |
 | execute | command | One edit through Session; domain rejection preserves all state |
 | inspect | none | Ordered tasks, next_id, revision, can_undo |
 | stats | none | Read-only {total, open, done} counts; changes no state and needs no APP_DATA_DIR |
