@@ -8,6 +8,8 @@ and persistence. Both are disposable examples; adopt real product requirements.
 
 ## Public behavior
 
+- `starter-app --help` exits 0 and prints a JSON object with the CLI usage and a
+  runnable example. `starter-app capabilities` describes the board protocol.
 - `starter-app greet <name>` accepts one argument, trims surrounding whitespace,
   rejects control characters before trimming, and requires 1–80 Unicode scalar
   values. Grapheme clusters are not counted; this choice is explicit.

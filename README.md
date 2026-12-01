@@ -5,11 +5,15 @@ product with a real process boundary, one page of instructions, and one check
 script. Replace the example with your product.
 
 ```sh
-scripts/ci.sh                                             # the whole gate
-cargo run -p starter-app -- greet Ada
-cargo run -p starter-app -- capabilities
+cargo test
+cargo run -p starter-app -- --help
 cargo run -p starter-app -- script examples/board.jsonl
+scripts/ci.sh
 ```
+
+The last board reply shows one completed task, “Review the change”, at revision 2.
+The example runs in memory. To save a task and reopen it in a new process, follow
+the [driver example](docs/DRIVER.md#discover-and-exercise).
 
 ## What is here
 

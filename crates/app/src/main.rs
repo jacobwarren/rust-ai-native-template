@@ -4,8 +4,17 @@ use serde_json::json;
 use starter_domain::{Name, greet};
 use std::process::ExitCode;
 
+const USAGE: &str = "starter-app greet <name> | capabilities | driver | script <path>";
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    if args == ["--help"] {
+        println!(
+            "{}",
+            json!({"usage": USAGE, "example": "cargo run -p starter-app -- script examples/board.jsonl"})
+        );
+        return ExitCode::SUCCESS;
+    }
     if args == ["capabilities"] {
         println!(
             "{}",
@@ -21,7 +30,7 @@ fn main() -> ExitCode {
         [command, raw] if command == "greet" => Name::try_from(raw.as_str())
             .map(|name| json!({"message": greet(&name)}))
             .map_err(|error| ("invalid_name", error.to_string())),
-        _ => Err(("usage", "usage: starter-app greet <name>".to_owned())),
+        _ => Err(("usage", USAGE.to_owned())),
     };
     match result {
         Ok(value) => {
