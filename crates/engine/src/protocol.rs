@@ -5,6 +5,7 @@ use crate::{
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
+use starter_domain::board::{MAX_TASKS, MAX_TITLE_CHARS};
 use std::path::Path;
 
 #[derive(Debug, Deserialize)]
@@ -32,7 +33,7 @@ pub enum Action {
 /// The typed enums remain authoritative; descriptor compatibility is tested.
 pub fn capabilities(session: &Session, persistence: bool) -> Value {
     json!({"protocol_version":1,"boundary":"application_engine",
-        "limits":{"request_bytes":MAX_BYTES,"journal_commands":MAX_COMMANDS,"tasks":64,"title_chars":120},
+        "limits":{"request_bytes":MAX_BYTES,"journal_commands":MAX_COMMANDS,"tasks":MAX_TASKS,"title_chars":MAX_TITLE_CHARS},
         "methods":["discover","inspect","stats","execute","replay","capture","save","load"],
         "persistence_available":persistence,
         "commands":[

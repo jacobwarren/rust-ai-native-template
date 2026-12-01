@@ -76,6 +76,10 @@ identifies content and detects accidental corruption; it is not authentication.
 
 Store writes a bounded versioned journal and checksum to a new file in the same
 directory, syncs it, atomically renames it over board.json, then syncs the directory.
+A full journal of accepted edits must save and reopen in a new process. The
+store's byte limit accounts for the journal length, raw title padding and JSON
+escaping. It admits at least 256 KiB for compatibility with existing v1 files.
+The driver still limits each incoming request to 256 KiB.
 Linux/macOS local filesystems are the supported scope. This does not promise
 correctness on every network filesystem or physical survival of every power loss.
 
