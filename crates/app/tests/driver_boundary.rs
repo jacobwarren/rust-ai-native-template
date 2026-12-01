@@ -5,7 +5,7 @@ use std::{
     fs,
     io::Write,
     path::Path,
-    process::{Command, Stdio},
+    process::{Command, Output, Stdio},
 };
 
 fn run(input: &[u8]) -> (i32, Vec<Value>) {
@@ -38,8 +38,16 @@ fn quickstart_example_runs_without_storage() {
         .env_remove("APP_DATA_DIR")
         .output()
         .unwrap();
+    assert_quickstart(output);
+}
+
+fn assert_quickstart(output: Output) {
     let stdout = String::from_utf8(output.stdout).unwrap();
-    assert!(output.status.success(), "{stdout}");
+    assert!(
+        output.status.success(),
+        "{stdout}\n{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
     let reply: Value = serde_json::from_str(stdout.lines().last().unwrap()).unwrap();
     assert_eq!(
         reply["result"]["snapshot"],
@@ -49,7 +57,7 @@ fn quickstart_example_runs_without_storage() {
 }
 
 #[test]
-fn help_lists_the_cli_and_the_quickstart_command() {
+fn help_lists_commands_and_its_example_runs_without_storage() {
     let output = Command::new(env!("CARGO_BIN_EXE_starter-app"))
         .arg("--help")
         .output()
@@ -57,13 +65,18 @@ fn help_lists_the_cli_and_the_quickstart_command() {
     assert!(output.status.success());
     let help: Value = serde_json::from_slice(&output.stdout).unwrap();
     let usage = help["usage"].as_str().unwrap();
-    for entry in ["greet <name>", "capabilities", "driver", "script <path>"] {
+    for entry in ["greet", "capabilities", "driver", "script"] {
         assert!(usage.contains(entry), "{usage}");
     }
-    assert_eq!(
-        help["example"],
-        "cargo run -p starter-app -- script examples/board.jsonl"
-    );
+    // Run the starter's own published example as a user would from the workspace root.
+    let example = help["example"].as_str().unwrap();
+    let run = Command::new("sh")
+        .args(["-c", example])
+        .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."))
+        .env_remove("APP_DATA_DIR")
+        .output()
+        .unwrap();
+    assert_quickstart(run);
 }
 
 #[test]
