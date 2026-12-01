@@ -61,7 +61,9 @@ before trimming, requires 1–120 Unicode scalar values after trimming, and caps
 raw input at 512 bytes. A board holds at most 64 tasks; a session journal holds
 at most 256 successful commands, including undo. clear_done removes every completed task in one edit and
 returns {"removed":[ids ascending]}; with no completed task it fails with
-nothing_to_clear and changes nothing. Its discover descriptor has enabled=true
+nothing_to_clear and changes nothing. When a command example advertises
+`enabled`, the flag says whether that example can execute in the current state.
+The clear_done descriptor has enabled=true
 only while a task is completed. It never lowers next_id, so removed ids are not
 reissued, and one undo restores all of them in place. Undo restores the prior board
 and next_id; IDs can therefore be reused after undo. Revision counts successful
