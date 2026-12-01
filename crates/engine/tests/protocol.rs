@@ -305,11 +305,18 @@ fn stats_is_strict_and_discoverable() {
     assert_eq!(call(&mut d, json!({"method":"capture"}))["result"], before);
     // Guard: the discovered methods are exactly the ones this list names, and each
     // answers a minimal request. A new Action must be listed here and in discovery.
-    let discovered = call(&mut d, json!({"method":"discover"}))["result"]["methods"].clone();
+    let discovery = call(&mut d, json!({"method":"discover"}));
+    let mut methods: Vec<_> = discovery["result"]["methods"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|name| name.as_str().unwrap())
+        .collect();
+    methods.sort_unstable();
     let expected = [
-        "discover", "inspect", "stats", "execute", "replay", "capture", "save", "load",
+        "capture", "discover", "execute", "inspect", "load", "replay", "save", "stats",
     ];
-    assert_eq!(discovered, json!(expected));
+    assert_eq!(methods, expected);
     for method in expected {
         let action = match method {
             "execute" => json!({"method":method,"command":{"command":"undo"}}),
