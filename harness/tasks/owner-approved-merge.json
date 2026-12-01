@@ -1,7 +1,7 @@
 {
   "schema_version": 7,
   "id": "owner-approved-merge",
-  "status": "partial",
+  "status": "complete",
   "tier": "standard",
   "requirements": ["completion"],
   "related_gaps": [{
@@ -14,7 +14,7 @@
     "summary": "The shared hook also protects goldens and dependency allowlists. Only a direct merge can be passed to the Codex prefix rule. A running Codex session may still enforce its startup copy.",
     "record": "docs/COMPLETION.md"
   }],
-  "discovery_review": "The brief identified both enforcement points. A replay with the hook and a fresh rule evaluator exercised them separately. The running session reported the previous rule's reason.",
+  "discovery_review": "The brief identified both enforcement points. The original session reported the previous rule's reason. After the owner restarted Codex, the direct command reached GitHub with the same approval.",
   "documentation": {
     "updated": ["docs/COMPLETION.md"],
     "rationale": "The completion guide describes the direct merge command, the host approval review and when rules are loaded."
@@ -23,14 +23,11 @@
     "task": "let the repository owner authorize a pull request merge in Codex",
     "area": "the merge prefix rule, the shared PreToolUse guard and its existing public tests"
   },
-  "summary": "Direct PR merges reach the Codex approval rule in the updated full harness. Observing a real merge from a restarted Codex session remains open.",
-  "remaining": [
-    "Resume in Codex with the updated rules loaded and verify the owner's requested merges at GitHub."
-  ],
+  "summary": "Codex merged the eight pull requests the owner named after loading the updated rule. GitHub recorded each reviewed head on main.",
   "review": {
     "acceptance": "The hook test accepts the direct CLI for native approval, guards alternate invocations and refuses force-pushes. The host configuration test checks the decision on that specific merge prefix.",
-    "verification": "The installed Codex evaluator reported prompt on the requested pinned merge and forbidden on a force-push. The public hook tests passed. The full-harness run is recorded in target/verification/ci.json.",
+    "verification": "The installed Codex evaluator reported prompt for the pinned merge and forbidden for a force-push. The restarted desktop session ran gh pr merge with --match-head-commit for PRs 12 through 19. A fresh clone of GitHub main at e6a6b1d1e2c3f3120d6e942861e0b3e14a7859e4 contains all eight merge commits and their reviewed heads. The full-harness checks are recorded in target/verification/ci.json.",
     "assumptions": "The project uses trusted repository rules. The host approval reviewer decides individual requests, and GitHub decides whether a merge may land.",
-    "coverage": "The running desktop session was started with the previous rule and rejected the live PR #12 command before GitHub saw it. Real approval in a restarted session still needs observation."
+    "coverage": "A real Codex desktop session exercised the owner-approved merge path on macOS. Public hook tests and the rule evaluator cover alternate invocations and force-push refusals."
   }
 }
