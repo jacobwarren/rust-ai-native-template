@@ -1,0 +1,28 @@
+{
+  "schema_version": 7,
+  "id": "owner-approved-merge",
+  "status": "partial",
+  "tier": "standard",
+  "requirements": ["completion"],
+  "related_gaps": [{
+    "id": "hosting-enforcement",
+    "disposition": "unaffected",
+    "rationale": "The owner is changing the local merge approval path. GitHub continues to enforce its own repository rules."
+  }],
+  "gap_review": "Reviewed the gap register. Hosting enforcement is the only gap that concerns merge authority.",
+  "discoveries": [],
+  "discovery_review": "The full-harness checkout contains both the Codex rule and a shell hook that rejects merges.",
+  "documentation": {
+    "updated": [],
+    "rationale": "The completion guide will describe how an owner approves the usual GitHub CLI merge."
+  },
+  "prompt": {
+    "task": "let the repository owner authorize a pull request merge in Codex",
+    "area": "the merge prefix rule, the shared PreToolUse guard and its existing public tests"
+  },
+  "summary": "An explicit owner request to merge a reviewed pull request is rejected before GitHub receives it.",
+  "remaining": [
+    "guard_asks_before_merges_and_refuses_force_pushes: direct merges follow the host approval path, alternate merge commands stay guarded, and force-pushes remain blocked.",
+    "Exercise the installed Codex rule evaluator with a merge and a force-push, run the full harness checks, and reconcile the policy change."
+  ]
+}

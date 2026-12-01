@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Approving a pull request merge in Codex</title>
+<style data-artifact-foundation="1">
+/* Artifact foundation v1.0.0. Pasted inline into each page so the page renders alone and never changes. */
+:root {
+  color-scheme: light;
+  --artifact-style-version: "1.0.0";
+  --ink: #18332e;
+  --muted: #526a63;
+  --paper: #f6f5ee;
+  --surface: #ffffff;
+  --accent: #126d5c;
+  --accent-soft: #e4f3eb;
+  --line: #c5d2c9;
+  --warning: #79501b;
+  --warning-soft: #fcf2e9;
+  --danger: #a12b35;
+  --focus: #79501b;
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --text-small: .875rem;
+  --text-body: 1rem;
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --radius: .75rem;
+  --control-radius: .4rem;
+  --reading-width: 72ch;
+  --page-width: 72rem;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: var(--text-body)/1.65 var(--font-body); }
+main { max-width: var(--page-width); margin-inline: auto; padding: var(--space-12) var(--space-6); }
+h1, h2, h3, h4 { line-height: 1.2; text-wrap: balance; }
+h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -.035em; margin-block: var(--space-8) var(--space-6); }
+h2 { font-size: 1.5rem; margin-block: var(--space-8) var(--space-4); }
+h3 { font-size: 1.125rem; }
+p, li, dd { overflow-wrap: anywhere; }
+p { margin-block: var(--space-4); }
+a { color: var(--accent); text-underline-offset: .18em; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: .15em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+nav { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); border-bottom: 1px solid var(--line); }
+nav a { padding: var(--space-2); border-radius: var(--control-radius); }
+nav a[aria-current="page"] { background: var(--ink); color: var(--surface); }
+button, input, select, textarea { font: inherit; accent-color: var(--accent); }
+button, select, textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+  border: 1px solid var(--line); border-radius: var(--control-radius); padding: var(--space-3); max-width: 100%; background: var(--surface); color: var(--ink);
+}
+button { cursor: pointer; min-height: 44px; }
+button:not(.secondary) { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+label { display: block; margin-block: var(--space-4); }
+textarea { display: block; width: 100%; min-height: 7rem; resize: vertical; }
+select { display: block; }
+input[type="checkbox"], input[type="radio"] { margin-inline-end: var(--space-2); }
+input[type="range"] { max-width: 100%; }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-6); margin-block: var(--space-6); }
+legend { max-width: 100%; padding-inline: var(--space-2); font-weight: 650; }
+pre, code, kbd, samp { font-family: var(--font-code); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); padding: var(--space-4); border-radius: var(--control-radius); }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); padding: var(--space-3); }
+caption { text-align: start; font-weight: 650; margin-bottom: var(--space-3); }
+.table-scroll { overflow-x: auto; }
+summary { cursor: pointer; font-weight: 650; }
+details, .surface { padding: var(--space-6); margin-block: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+details > :last-child { margin-bottom: 0; }
+output { display: block; padding: var(--space-4); background: var(--accent-soft); border-radius: var(--control-radius); }
+blockquote, .callout { margin-inline: 0; padding: var(--space-4); border-inline-start: 3px solid var(--accent); background: var(--accent-soft); }
+.warning { border-color: var(--warning); background: var(--warning-soft); }
+.muted, small { color: var(--muted); }
+.eyebrow { font-size: var(--text-small); letter-spacing: .1em; text-transform: uppercase; font-weight: 650; color: var(--accent); }
+.lead { font-size: 1.25rem; max-width: var(--reading-width); }
+img, video, svg { max-width: 100%; }
+img, video { height: auto; }
+footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); font-size: var(--text-small); color: var(--muted); }
+[hidden] { display: none !important; }
+@media (max-width: 40rem) { main { padding: var(--space-6) var(--space-4); } th, td { padding: var(--space-2); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media print { body { background: white; } main { max-width: none; padding: 0; } nav { display: none; } a { color: inherit; } }
+</style>
+<style>
+main { max-width: 54rem; }
+h1 { margin-top: 0; max-width: 18ch; }
+section { margin-block: var(--space-8); }
+.lead { max-width: 57ch; }
+.source { color: var(--muted); font-size: var(--text-small); margin-top: var(--space-2); }
+.pick { border-top: 4px solid var(--accent); }
+select { width: 100%; }
+#result { margin-top: var(--space-4); }
+#reply { min-height: 5rem; }
+#status { margin-left: var(--space-2); }
+ol { padding-left: var(--space-6); }
+li + li { margin-top: var(--space-3); }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Approving a pull request merge in Codex</h1>
+<p class="lead">The owner can authorize a merge under the repository’s operating rules. Today the Codex command rule and shell hook each stop that request before GitHub sees it.</p>
+<p class="source">AGENTS.md, Operating rules · .codex/rules/default.rules, lines 12–16 · scripts/agent-hook.sh, lines 294–304</p>
+</header>
+<section class="surface pick">
+<h2>Where should approval happen?</h2>
+<p><strong>Agent’s call.</strong> Send a direct <code>gh pr merge</code> through Codex’s own approval review. A repository hook can reject the command, but Codex does not support the hook’s <code>ask</code> response. The command rule can request approval for each invocation. <a href="https://learn.chatgpt.com/docs/agent-configuration/rules">Codex command rules</a> · <a href="https://learn.chatgpt.com/docs/hooks#pretooluse">Codex hooks</a></p>
+<label for="example">Explore the proposed handling of a request</label>
+<select id="example">
+<option value="direct">Owner names a PR to merge</option>
+<option value="alternative">Agent uses the lower-level merge API</option>
+<option value="force">Command includes a force-push</option>
+</select>
+<output id="result" for="example" aria-live="polite"></output>
+<p class="source">The existing public cases for these requests live in xtask/tests/hooks_guard.rs, in guard_asks_before_merges_and_refuses_force_pushes.</p>
+</section>
+<section>
+<h2>Why a one-line rule change falls short</h2>
+<p>The rule evaluator returned <code>forbidden</code> for the current merge prefix. In a separate test of the same request, the shell hook exited 2 for Codex. Claude’s hook returned <code>ask</code>. Both observations came from a clean checkout with a simulated tool event. No merge was issued.</p>
+<p class="source">Reproduce the first result with <code>codex execpolicy check --rules .codex/rules/default.rules -- gh pr merge 12</code>. The second uses <code>scripts/agent-hook.sh guard</code> with a Bash event whose command is <code>gh pr merge 12</code>. See scripts/agent-hook.sh, lines 68–77 and 294–304.</p>
+<p>The shell parser emits the same marker for the ordinary CLI and the merge API. Give the ordinary invocation its own route through the guard. Keep the force-push check ahead of it, and let the existing write checks inspect the rest of the command. The guard also uses <code>ask()</code> to protect goldens and dependency allowlists.</p>
+<p class="source">scripts/agent-hook.sh, lines 181–189, 197–219 and 294–304</p>
+</section>
+<details>
+<summary>Implementation and checks</summary>
+<ol>
+<li>Set the merge prefix decision to <code>prompt</code>. In a clean process, evaluate the revised file with a merge and a force-push. Expect <code>prompt</code> and <code>forbidden</code>, respectively. Codex loads trusted project rules at startup. A fresh evaluator proves the file’s behavior. The running session needs a separate observation. <a href="https://learn.chatgpt.com/docs/agent-configuration/rules">Codex command rules</a></li>
+<li>Extend the existing hook test with distinct expectations for the direct command, an alternate invocation, and a merge alongside a protected operation. Exercise Claude’s existing approval behavior and both hosts’ force-push refusal. See xtask/tests/hooks_guard.rs, lines 245–285.</li>
+<li>Update the completion guide, record the reason for changing protected policy, and run <code>cargo xtask check ci</code> and the task’s completion gate. Report the outcome of a real authorized merge from GitHub separately. The hosting-enforcement gap concerns GitHub’s own rules. See docs/COMPLETION.md, Consequential transitions, and harness/gaps.json.</li>
+</ol>
+</details>
+<section>
+<h2>Copy the expected behavior</h2>
+<textarea id="reply" readonly aria-label="Expected behavior for the selected request"></textarea>
+<p><button id="copy" type="button">Copy expectation</button> <span role="status" id="status"></span></p>
+</section>
+</main>
+<script>
+const cases = {
+  direct: 'For an owner-authorized PR, the shell hook defers the direct merge to the Codex approval rule. The selected command must pass host review before GitHub gets it.',
+  alternative: 'A lower-level merge request stays blocked in the Codex hook. The direct GitHub CLI command has the approval rule.',
+  force: 'The hook rejects a force-push even when the same command line also requests an authorized pull request merge.'
+};
+const choice = document.getElementById('example');
+const reply = document.getElementById('reply');
+const statusText = document.getElementById('status');
+function show() {
+  const expectation = cases[choice.value];
+  document.getElementById('result').textContent = expectation;
+  reply.value = expectation;
+  statusText.textContent = '';
+}
+choice.addEventListener('change', show);
+document.getElementById('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(reply.value);
+    statusText.textContent = 'Copied.';
+  } catch {
+    reply.focus();
+    reply.select();
+    statusText.textContent = 'Text selected. Use your usual Copy shortcut.';
+  }
+});
+show();
+</script>
+</body>
+</html>
