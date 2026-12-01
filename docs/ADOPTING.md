@@ -34,6 +34,14 @@ and tell me what you verified and what you did not.
 
 ## Adding process
 
+The starter has one Cargo feature configuration, the defaults. When you add
+features, list the combinations you support at the end of `scripts/ci.sh`.
+For example, two mutually exclusive backends can use separate calls to
+`check_features --no-default-features --features my-app/backend-a` and
+`check_features --no-default-features --features my-app/backend-b`. Use
+`check_features --all-features` when that combination is supported. Each
+call lints, tests and builds the docs for the same configuration.
+
 Add a rule, a hook or a document only when graded work shows agents getting
 something wrong without it, and check afterwards that it helped.
 [EVALUATION.md](EVALUATION.md) describes how this repository measured that and
