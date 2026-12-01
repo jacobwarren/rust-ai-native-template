@@ -49,7 +49,7 @@ impl Session {
         if self.journal.len() >= MAX_COMMANDS {
             return Err(Error::new(
                 "capacity",
-                "journal capacity reached (256 commands)",
+                format!("journal capacity reached ({MAX_COMMANDS} commands)"),
             ));
         }
         // Prepare a candidate, then commit. Errors leave board/history/journal unchanged.
@@ -125,7 +125,10 @@ impl Session {
     /// Fresh-state replay is all-or-nothing; it does not append to the current session.
     pub fn replay(&mut self, commands: Vec<Command>) -> Result<()> {
         if commands.len() > MAX_COMMANDS {
-            return Err(Error::new("capacity", "replay exceeds 256 commands"));
+            return Err(Error::new(
+                "capacity",
+                format!("replay exceeds {MAX_COMMANDS} commands"),
+            ));
         }
         let mut candidate = Self::default();
         for (index, command) in commands.into_iter().enumerate() {

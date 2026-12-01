@@ -121,17 +121,22 @@ fn failed_replay_and_invalid_edit_preserve_all_observable_state() {
 #[test]
 fn journal_limit_cannot_be_bypassed_by_undo_or_replay() {
     let mut s = Session::default();
-    for _ in 0..MAX_COMMANDS / 2 {
-        s.execute(Command::Add { title: "x".into() }).unwrap();
-        s.execute(Command::Undo {}).unwrap();
+    for index in 0..MAX_COMMANDS {
+        let command = if index.is_multiple_of(2) {
+            Command::Add { title: "x".into() }
+        } else {
+            Command::Undo {}
+        };
+        s.execute(command).unwrap();
     }
     let before = s.inspect();
-    assert!(
-        s.execute(Command::Add {
-            title: "extra".into()
-        })
-        .is_err()
-    );
-    assert!(s.replay(vec![Command::Undo {}; MAX_COMMANDS + 1]).is_err());
+    assert_eq!(before["revision"], MAX_COMMANDS);
+    let extra = Command::Add {
+        title: "extra".into(),
+    };
+    let mut replay = s.journal().to_vec();
+    replay.push(extra.clone());
+    assert_eq!(s.execute(extra).unwrap_err().code, "capacity");
+    assert_eq!(s.replay(replay).unwrap_err().code, "capacity");
     assert_eq!(s.inspect(), before);
 }
