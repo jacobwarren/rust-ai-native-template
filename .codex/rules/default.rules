@@ -11,8 +11,8 @@ prefix_rule(
 
 prefix_rule(
     pattern = ["gh", "pr", "merge"],
-    decision = "forbidden",
-    justification = "Merging the PR needs the owner (AGENTS.md, Operating rules).",
+    decision = "prompt",
+    justification = "Merge only when the owner has approved the pull request and its destination.",
 )
 
 prefix_rule(

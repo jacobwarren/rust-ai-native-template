@@ -244,7 +244,22 @@ fn guard_catches_shell_writes_to_goldens_but_not_mentions() {
 #[test]
 fn guard_asks_before_merges_and_refuses_force_pushes() {
     let f = Fixture::new();
-    for command in ["gh pr merge 3", "gh api -X PUT repos/o/r/pulls/3/merge"] {
+    for (command, direct) in [
+        ("gh pr merge 3", true),
+        (
+            "gh pr merge 3 --repo o/r --merge --match-head-commit abc123",
+            true,
+        ),
+        ("gh pr merge 'topic' --subject \"A reviewed change\"", true),
+        ("gh api -X PUT repos/o/r/pulls/3/merge", false),
+        ("env gh pr merge 3", false),
+        (
+            "gh pr merge 3 && gh api -X PUT repos/o/r/pulls/4/merge",
+            false,
+        ),
+        ("gh pr merge 3 > harness/goldens/kept.json", false),
+        ("gh pr merge \"$PR\"", false),
+    ] {
         let claude = hook(&f, "guard", "claude", &shell(&f, command), None);
         assert_eq!(
             decision(&claude),
@@ -258,8 +273,11 @@ fn guard_asks_before_merges_and_refuses_force_pushes() {
             claude.stdout
         );
         let codex = hook(&f, "guard", "codex", &shell(&f, command), None);
-        assert_eq!(codex.code, 2, "{command}");
-        assert!(codex.stderr.contains("needs the owner"), "{}", codex.stderr);
+        if direct {
+            assert_eq!((codex.code, codex.stdout.trim()), (0, "{}"), "{command}");
+        } else {
+            assert_eq!(codex.code, 2, "{command}");
+        }
     }
     for command in [
         "git push --force origin x",
@@ -267,6 +285,7 @@ fn guard_asks_before_merges_and_refuses_force_pushes() {
         "git push origin +x",
         "git push --force-with-lease",
         "git -C . push --force",
+        "gh pr merge 3 && git push --force",
     ] {
         for host in ["claude", "codex"] {
             let o = hook(&f, "guard", host, &shell(&f, command), None);

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "base_commit": "c432b0214351b6bd4be8d4c16f968bdee8c7e7c1",
+  "changes": [{
+    "change": {
+      "subject": "policy",
+      "before_sha256": "1875e98a3f3e1b184a08e366a65b43fb59c3fa7f5a7f8cc12aa70abd6ffd8bda",
+      "after_sha256": "72827233dd9a480bd78c0b38d6e38bab1504385a0a2d60f9b9599632dbb5c4c1"
+    },
+    "rationale": "The owner requested that explicit approval authorize a direct PR merge. The Codex prefix rule requests approval and the hook defers direct literal invocations to that rule. The guard still blocks alternate merge invocations and force-pushes on Codex. GitHub still decides whether the proposed merge meets its requirements.",
+    "evidence": ["xtask/tests/hooks_guard.rs", "xtask/tests/hooks_stop.rs", ".codex/rules/default.rules", "scripts/agent-hook.sh", "docs/COMPLETION.md"],
+    "manual_justification": null
+  }]
+}

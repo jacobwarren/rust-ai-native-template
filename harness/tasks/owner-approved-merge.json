@@ -10,19 +10,27 @@
     "rationale": "The owner is changing the local merge approval path. GitHub continues to enforce its own repository rules."
   }],
   "gap_review": "Reviewed the gap register. Hosting enforcement is the only gap that concerns merge authority.",
-  "discoveries": [],
-  "discovery_review": "The full-harness checkout contains both the Codex rule and a shell hook that rejects merges.",
+  "discoveries": [{
+    "summary": "The shared hook also protects goldens and dependency allowlists. Only a direct merge can be passed to the Codex prefix rule. A running Codex session may still enforce its startup copy.",
+    "record": "docs/COMPLETION.md"
+  }],
+  "discovery_review": "The brief identified both enforcement points. A replay with the hook and a fresh rule evaluator exercised them separately. The running session reported the previous rule's reason.",
   "documentation": {
-    "updated": [],
-    "rationale": "The completion guide will describe how an owner approves the usual GitHub CLI merge."
+    "updated": ["docs/COMPLETION.md"],
+    "rationale": "The completion guide describes the direct merge command, the host approval review and when rules are loaded."
   },
   "prompt": {
     "task": "let the repository owner authorize a pull request merge in Codex",
     "area": "the merge prefix rule, the shared PreToolUse guard and its existing public tests"
   },
-  "summary": "An explicit owner request to merge a reviewed pull request is rejected before GitHub receives it.",
+  "summary": "Direct PR merges reach the Codex approval rule in the updated full harness. Observing a real merge from a restarted Codex session remains open.",
   "remaining": [
-    "guard_asks_before_merges_and_refuses_force_pushes: direct merges follow the host approval path, alternate merge commands stay guarded, and force-pushes remain blocked.",
-    "Exercise the installed Codex rule evaluator with a merge and a force-push, run the full harness checks, and reconcile the policy change."
-  ]
+    "Resume in Codex with the updated rules loaded and verify the owner's requested merges at GitHub."
+  ],
+  "review": {
+    "acceptance": "The hook test accepts the direct CLI for native approval, guards alternate invocations and refuses force-pushes. The host configuration test checks the decision on that specific merge prefix.",
+    "verification": "The installed Codex evaluator reported prompt on the requested pinned merge and forbidden on a force-push. The public hook tests passed. The full-harness run is recorded in target/verification/ci.json.",
+    "assumptions": "The project uses trusted repository rules. The host approval reviewer decides individual requests, and GitHub decides whether a merge may land.",
+    "coverage": "The running desktop session was started with the previous rule and rejected the live PR #12 command before GitHub saw it. Real approval in a restarted session still needs observation."
+  }
 }
