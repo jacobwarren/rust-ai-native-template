@@ -71,6 +71,8 @@ identifies content and detects accidental corruption; it is not authentication.
 
 Store writes a bounded versioned journal and checksum to a new file in the same
 directory, syncs it, atomically renames it over board.json, then syncs the directory.
+A full journal of accepted edits with maximum-length titles must still save and
+reopen in a new process.
 Linux/macOS local filesystems are the supported scope. This does not promise
 correctness on every network filesystem or physical survival of every power loss.
 
