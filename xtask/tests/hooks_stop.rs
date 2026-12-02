@@ -102,6 +102,15 @@ fn hook_configs_wire_existing_scripts_and_no_subagent_stop() {
         claude["hooks"]["PreToolUse"][0]["hooks"][0]["onFailure"],
         "block"
     );
+    let rules = include_str!("../../.codex/rules/default.rules");
+    let merge_rule = rules
+        .split("prefix_rule(")
+        .find(|rule| rule.contains(r#"pattern = ["gh", "pr", "merge"]"#))
+        .expect("the direct merge needs a Codex rule");
+    assert!(
+        merge_rule.contains(r#"decision = "prompt""#),
+        "{merge_rule}"
+    );
     let example: Value = serde_json::from_slice(
         &std::fs::read(root.join("examples/codex-artifact-hooks.json")).unwrap(),
     )

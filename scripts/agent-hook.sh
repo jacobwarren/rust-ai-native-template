@@ -275,6 +275,15 @@ shell_targets() {
     }'
 }
 
+# Codex applies its merge prefix rule to literal command arguments. A hook cannot
+# issue the approval prompt itself. Keep shell expressions and API calls on the guarded path.
+direct_merge() {
+  local plain='[[:alnum:]_./@%+=:,-]+' single="'[^']*'" double='"[^"$`\\]*"'
+  local argument="($plain|$single|$double)"
+  local invocation="^[[:blank:]]*gh[[:blank:]]+pr[[:blank:]]+merge([[:blank:]]+$argument)*[[:blank:]]*$"
+  [[ $1 =~ $invocation ]]
+}
+
 guard() {
   local paths="" cmd found
   case "$tool" in
@@ -298,8 +307,10 @@ guard() {
         block "Blocked: force-pushing rewrites history and needs the owner (AGENTS.md, Operating rules). Push without force, or ask the owner."
       fi
       if printf '%s\n' "$found" | grep -qx merge; then
-        ask "This merges a PR, which needs the owner's approval (AGENTS.md, Operating rules). Approve only if the owner asked for it." \
-          "Blocked: merging the PR needs the owner (AGENTS.md, Operating rules) and Codex hooks cannot ask. Ask the owner to merge it."
+        if [ "$host" != codex ] || ! direct_merge "$cmd"; then
+          ask "This merges a PR and needs the owner's approval (AGENTS.md, Operating rules)." \
+            "Blocked: use gh pr merge on its own with literal arguments so Codex can request the owner's approval."
+        fi
       fi
       decide "$(relatives "$(printf '%s\n' "$found" | sed -n 's/^write //p')")" ;;
     *) allow ;;
