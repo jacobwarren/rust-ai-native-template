@@ -2,9 +2,9 @@
 
 This repository once carried a large harness for agent work. It was measured
 on this codebase and removed. This page records what was measured, what was
-not, and how to measure an addition of your own before you keep it. The full
-write-up, with the protocol and every limit, is `docs/EVALUATION.md` on the
-`showcase/full-harness` branch.
+not, and how to measure an addition of your own before you keep it. The
+protocol and its limits are in the
+[original evaluation write-up](https://github.com/jacobwarren/rust-ai-native-template/blob/c432b0214351b6bd4be8d4c16f968bdee8c7e7c1/docs/EVALUATION.md).
 
 ## What was removed
 

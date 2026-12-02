@@ -45,5 +45,5 @@ call lints, tests and builds the docs for the same configuration.
 Add a rule, a hook or a document only when graded work shows agents getting
 something wrong without it, and check afterwards that it helped.
 [EVALUATION.md](EVALUATION.md) describes how this repository measured that and
-what it removed as a result. The removed harness is on the
-`showcase/full-harness` branch if you want any part of it back.
+what it removed as a result. To recover a tool, use the
+[`archive/full-harness` tag](https://github.com/jacobwarren/rust-ai-native-template/tree/archive/full-harness).
