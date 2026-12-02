@@ -47,10 +47,10 @@ many sessions and people, and tasks hard enough to fail. A third experiment
 rebuilt a small post-edit hook and ran it with hooks firing; it changed
 nothing measurable and was left out (`harness/post-edit-hook` has it).
 
-Nothing was thrown away. Three branches keep it:
+Earlier versions are available in Git.
 
-- `showcase/full-harness`: the harness as it stood at the last experiment,
-  with its full evaluation write-up.
+- The final harness and its full evaluation write-up are in the
+  [`archive/full-harness` tag](https://github.com/jacobwarren/rust-ai-native-template/tree/archive/full-harness).
 - `showcase/full-ceremony`: the last commit with the eight-page set and the
   page reviewer.
 - `showcase/template-history`: the template's own task history under that
